@@ -1,0 +1,29 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# Import data
+df = pd.read_csv("input.csv")
+print("Columns in dataset:", df.columns)
+
+# Choose columns
+col_numeric = "Unit price"
+col_numeric2 = "Tax 5%"  # for bar plot
+
+# Create a figure with 1 row, 2 columns
+fig, axes = plt.subplots(1, 2, figsize=(12, 5))
+
+# --- Pie Chart ---
+axes[0].pie(df[col_numeric].value_counts(),
+            labels=df[col_numeric].value_counts().index,
+            autopct='%1.1f%%', startangle=90)
+axes[0].set_title(f"Pie Chart of {col_numeric}")
+
+# --- Histogram / Bar Plot ---
+axes[1].bar(df[col_numeric], df[col_numeric2], color="red")
+axes[1].set_title(f"Bar Plot of {col_numeric} vs {col_numeric2}")
+axes[1].set_xlabel(col_numeric)
+axes[1].set_ylabel(col_numeric2)
+
+# Adjust layout and show
+plt.tight_layout()
+plt.show()

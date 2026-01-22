@@ -1,0 +1,38 @@
+# Experiment 3: Outlier Detection and Handling (Python)
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Import dataset
+df = pd.read_csv("input.csv")
+print("Columns in dataset:", df.columns)
+
+# Choose numeric column
+col = "Unit price"
+
+# --- 1. Z-score Method (manual) ---
+mean = df[col].mean()
+std = df[col].std()
+z_scores = (df[col] - mean) / std
+outliers_z = df[np.abs(z_scores) > 3]
+print("\nZ-score Outliers:\n", outliers_z[[col]])
+
+# --- 2. IQR Method ---
+Q1 = df[col].quantile(0.25)
+Q3 = df[col].quantile(0.75)
+IQR = Q3 - Q1
+lower = Q1 - 1.5 * IQR
+upper = Q3 + 1.5 * IQR
+outliers_iqr = df[(df[col] < lower) | (df[col] > upper)]
+print("\nIQR Outliers:\n", outliers_iqr[[col]])
+
+# --- 3. Boxplot Visualization ---
+plt.figure(figsize=(6,4))
+plt.boxplot(df[col], vert=False, patch_artist=True)
+plt.title(f"Boxplot of {col}")
+plt.xlabel(col)
+plt.show()
+
+# --- 4. Optional Handling -- Remove Outliers ---
+df_clean = df[(df[col] >= lower) & (df[col] <= upper)]
+print(f"\nDataset after removing outliers: {df_clean.shape[0]} rows")
